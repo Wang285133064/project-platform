@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>辽宁省气象局 · 项目调度三灯预警平台</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f0f4fa;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 平台主标题 */
+        .platform-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 28px 0;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            width: 100%;
+            max-width: 1400px;
+            border-radius: 20px 20px 15px 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 24px -8px rgba(102, 126, 234, 0.4);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(2px);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .sheet-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(8px);
+            padding: 10px 24px;
+            border-radius: 60px;
+            box-shadow: 0 8px 20px rgba(0,20,40,0.08);
+            border: 1px solid rgba(255,255,255,0.6);
+            width: 100%;
+            max-width: 1400px;
+            justify-content: center;
+        }
+        .sheet-tab {
+            padding: 8px 24px;
+            border-radius: 40px;
+            background: #eef2f8;
+            font-weight: 500;
+            color: #1e2f44;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border: 1px solid transparent;
+            letter-spacing: 0.3px;
+        }
+        .sheet-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 14px rgba(102, 126, 234, 0.25);
+            border-color: #5a4fcf;
+        }
+        .toolbar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 10px 28px;
+            border-radius: 60px;
+            box-shadow: 0 8px 18px rgba(0,20,30,0.06);
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid #e9ecf2;
+            width: 100%;
+            max-width: 1400px;
+            justify-content: center;
+        }
+        .toolbar-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-right: 1px solid #dae0e9;
+            padding-right: 24px;
+            margin-right: 6px;
+        }
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #cfdae8;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1b3147;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #5a4fcf;
+            color: white;
+        }
+        .btn:hover {
+            background: #e6ecf5;
+            border-color: #9bafc8;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a4fcf 0%, #6b3a9e 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+        }
+        .table-container {
+            width: 100%;
+            max-width: 1400px;
+            overflow-x: auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -16px rgba(0,32,64,0.2);
+            padding: 6px;
+            border: 1px solid #e3e9f2;
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 100%;
+            table-layout: auto;
+            white-space: nowrap;
+            background: white;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid #dde3ed;
+            padding: 10px 12px;
+            vertical-align: middle;
+            position: relative;
+            background-color: white;
+            min-width: 70px;
+        }
+        th {
+            background-color: #f5f9ff;
+            font-weight: 600;
+            color: #0c263f;
+            text-align: center;
+            font-size: 0.88rem;
+            letter-spacing: 0.2px;
+        }
+        td[contenteditable="true"]:focus {
+            outline: 2px solid #3b82f6;
+            background-color: #f4faff;
+            border-radius: 6px;
+        }
+        .light-td {
+            padding: 6px !important;
+            text-align: center;
+            background-color: #fcf9f2;
+        }
+        .first-time-col {
+            background-color: #fcf9f2;
+        }
+        .light-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 34px;
+            border: 2px solid white;
+            background-color: #94a3b8;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 0 auto;
+            border: 1px solid #52637a;
+        }
+        .light-btn.gray { background-color: #6b7280; }
+        .light-btn.red { background-color: #ef4444; }
+        .light-btn.yellow { background-color: #eab308; }
+        .light-btn.green { background-color: #22c55e; }
+        .light-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .project-merge {
+            background-color: #f4f9ff;
+            font-weight: 500;
+        }
+
+        .delete-col-btn, .delete-row-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #dc2626;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 18px;
+            text-align: center;
+            cursor: pointer;
+            display: none;
+            border: 2px solid white;
+            z-index: 10;
+            font-weight: bold;
+        }
+        th:hover .delete-col-btn, td:hover .delete-row-btn {
+            display: block;
+        }
+        .delete-col-btn:hover, .delete-row-btn:hover {
+            background: #b91c1c;
+            transform: scale(1.1);
+        }
+        td .delete-row-btn {
+            top: 2px;
+            right: 2px;
+        }
+        .note {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: #2b4a6e;
+            background: #ecf3fb;
+            padding: 14px 32px;
+            border-radius: 60px;
+            border-left: 6px solid #1a4b79;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            font-weight: 450;
+            max-width: 1400px;
+        }
+        th .delete-col-btn {
+            top: -6px;
+            right: -6px;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #fafcff;
+        }
+
+        #userInfo {
+            color: #333;
+            font-size: 0.9rem;
+            margin-left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .platform-header {
+                font-size: 1.5rem;
+                padding: 20px 10px;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toolbar-group {
+                border-right: none;
+                padding-right: 0;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            #userInfo {
+                width: 100%;
+                justify-content: center;
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 平台主标题 -->
+    <div class="platform-header">
+        辽宁省气象局项目调度三灯预警平台
+    </div>
+
+    <div class="loading" id="loading">
+        <p>正在加载...</p>
+    </div>
+
+    <div id="appContent">
+        <div class="sheet-tabs" id="sheetTabs">
+            <div class="sheet-tab active" data-sheet="国债">🏦 超长期国债</div>
+            <div class="sheet-tab" data-sheet="粮食">🌾 小型业务项目</div>
+            <div class="sheet-tab" data-sheet="短临2025">⛈️ 短临工程(2025)</div>
+            <div class="sheet-tab" data-sheet="短临2026">⛈️ 短临工程(2026)</div>
+            <div class="sheet-tab" data-sheet="省级">📊 省级财政项目</div>
+        </div>
+
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button class="btn" id="addRowGroupBtn">➕ 末尾增加行组 (新项目)</button>
+                <button class="btn" id="deleteRowGroupBtn">✖️ 删除末尾行组</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn" id="addColBtn">📅 增加考核列 (右侧)</button>
+                <button class="btn" id="deleteColBtn">✂️ 删除末列</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-primary" id="saveBtn">💾 保存数据</button>
+                <button class="btn" id="exportBtn">📥 导出数据</button>
+                <button class="btn" id="importBtn">📤 导入数据</button>
+            </div>
+            <div id="userInfo"></div>
+        </div>
+
+        <div class="table-container" id="tableContainer">
+            <!-- 动态渲染 -->
+        </div>
+
+        <div class="note">
+            ⚡ 所有单元格均可双击编辑（包括表头）。第6列（第一个时间节点）所有数据格底色统一为浅米色。
+            点击灯泡循环切换灰→红→黄→绿。增加行组在表格末尾追加独立项目，不与上方合并。
+            💾 数据存储在本地浏览器，请定期导出备份。
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            //  ---------- 核心数据结构 ----------
+            const defaultSheets = {
+                国债: {
+                    name: '超长期国债',
+                    timeNodes: [46082, 46106, 46107, 46108, 46142, 46173, 46203, 46234, 46265, 46295, 46326, 46336, 46346],
+                    projects: [
+                        {
+                            projectName: '辽宁省人工影响天气水资源保障项目（人影能力提升）',
+                            execUnit: '省人影办',
+                            purchases: [1,2,3,4,5].map(num => ({
+                                purchNum: num,
+                                targetRows: ['目标任务', '完成情况', '亮灯情况']
+                            }))
+                        },
+                        {
+                            projectName: '辽宁省人工影响天气水资源保障项目',
+                            execUnit: '信息中心',
+                            purchases: [1,2,3,4,5].map(num => ({
+                                purchNum: num,
+                                targetRows: ['目标任务', '完成情况', '亮灯情况']
+                            }))
+                        }
+                    ],
+                },
+                粮食: {
+                    name: '东北区域粮食单产提升',
+                    timeNodes: [46112, '等待资金下达期', '资金下达后第一周', '资金下达后第一个月', '项目执行期', 46371],
+                    projects: [
+                        {
+                            projectName: '东北区域粮食单产提升气象保障业务能力建设项目',
+                            execUnit: '省人影办生态和遥感中心',
+                            purchases: [1,2,3,4,5].map(num => ({
+                                purchNum: num,
+                                targetRows: ['目标任务', '完成情况', '亮灯情况']
+                            }))
+                        }
+                    ],
+                },
+                短临2025: {
+                    name: '短临2025',
+                    timeNodes: [46091, 46112, 46142, 46173, 46203, 46234, 46265, 46295, 46305, 46315],
+                    projects: [
+                        { projectName: '2025年辽宁等3省X波段天气雷达建设项目', execUnit: '装备中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '高风险领域多源气象观测产品短临服务能力建设项目', execUnit: '省气象台', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '短时临近智能数字预报系统建设项目', execUnit: '省气象台', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '智慧短临气象闪信预警信息发布平台建设项目', execUnit: '服务中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '城市暴雨积涝精细化定量监测设备建设项目', execUnit: '葫芦岛市气象局', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] }
+                    ],
+                },
+                短临2026: {
+                    name: '短临2026',
+                    timeNodes: [46091, 46112, 46142, 46173, 46203, 46234, 46265, 46295, 46305, 46315],
+                    projects: [
+                        { projectName: '2025年辽宁等3省X波段天气雷达建设项目', execUnit: '装备中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '高风险领域多源气象观测产品短临服务能力建设项目', execUnit: '省气象台', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '短时临近智能数字预报系统建设项目', execUnit: '省气象台', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '智慧短临气象闪信预警信息发布平台建设项目', execUnit: '服务中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '城市暴雨积涝精细化定量监测设备建设项目', execUnit: '葫芦岛市气象局', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] }
+                    ],
+                },
+                省级: {
+                    name: '省级财政',
+                    timeNodes: [46091, 46112, 46142, 46173, 46203, 46234, 46265, 46295, 46305, 46315],
+                    projects: [
+                        { projectName: '"十五冬"气象保障预报分析服务系统建设', execUnit: '省气象台', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '"十五冬"气象信息发布渠道建设', execUnit: '服务中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '沈阳农业与生态气象研究院建设', execUnit: '沈阳大气所', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '沈阳农业与生态气象研究院筹建市级配套项目（一期）', execUnit: '沈阳大气所', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '农业气象科学数据中心（硬件平台）建设', execUnit: '信息中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] },
+                        { projectName: '沈阳农业与生态气象研究院科研基础条件建设软件基础框架（辽天智云）建设', execUnit: '信息中心', purchases: [{purchNum:'', targetRows:['目标任务','完成情况','亮灯情况']}] }
+                    ],
+                }
+            };
+
+            // 从 localStorage 加载数据
+            function loadData() {
+                const saved = localStorage.getItem('sheets_data');
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {
+                        console.error('数据加载失败:', e);
+                        return defaultSheets;
+                    }
+                }
+                return defaultSheets;
+            }
+
+            // 保存数据到 localStorage
+            function saveData() {
+                try {
+                    localStorage.setItem('sheets_data', JSON.stringify(sheets));
+                    return true;
+                } catch (e) {
+                    console.error('数据保存失败:', e);
+                    alert('保存失败，可能是存储空间不足');
+                    return false;
+                }
+            }
+
+            let sheets = loadData();
+            let currentSheet = '国债';
+
+            function getSheet() { return sheets[currentSheet]; }
+
+            // 渲染表格
+            function renderTable() {
+                const sheet = getSheet();
+                const container = document.getElementById('tableContainer');
+                let html = '<table id="mainTable" cellspacing="0">';
+
+                const timeColsCount = sheet.timeNodes.length;
+                const extraBeforeTime = 5;
+                const totalCols = extraBeforeTime + timeColsCount;
+
+                html += '<thead>';
+                html += `<tr><th colspan="${totalCols}" style="background:#e9f0f8; font-size:1.1rem; letter-spacing:0.5px;">${sheet.name}项目进度三灯预警表</th></tr>`;
+                html += '<tr>';
+                html += '<th>项目名称</th><th>执行单位</th><th>采购项目</th><th>采购金额</th><th>具体建设内容</th>';
+                html += `<th colspan="${timeColsCount}" style="background:#e2ecf9;">考核进度</th>`;
+                html += '</tr>';
+                html += '<tr>';
+                html += '<th></th><th></th><th></th><th></th><th></th>';
+                sheet.timeNodes.forEach(node => {
+                    html += `<th>${node}</th>`;
+                });
+                html += '</tr>';
+                html += '</thead>';
+
+                html += '<tbody>';
+                sheet.projects.forEach((proj, projIdx) => {
+                    const purchCount = proj.purchases.length;
+                    const totalRowsForProject = purchCount * 3;
+
+                    proj.purchases.forEach((purch, purchIdx) => {
+                        const rowType = purch.targetRows;
+                        rowType.forEach((rowName, rowIndex) => {
+                            const isLightRow = (rowName === '亮灯情况');
+                            html += '<tr>';
+
+                            if (purchIdx === 0 && rowIndex === 0) {
+                                html += `<td rowspan="${totalRowsForProject}" class="project-merge" contenteditable="true">${proj.projectName}</td>`;
+                            }
+                            if (purchIdx === 0 && rowIndex === 0) {
+                                html += `<td rowspan="${totalRowsForProject}" contenteditable="true">${proj.execUnit}</td>`;
+                            }
+                            if (rowIndex === 0) {
+                                html += `<td rowspan="3" contenteditable="true">${purch.purchNum}</td>`;
+                            }
+                            if (rowIndex === 0) {
+                                html += `<td rowspan="3" contenteditable="true"></td>`;
+                            }
+                            if (rowIndex === 0) {
+                                html += `<td rowspan="3" contenteditable="true"></td>`;
+                            }
+
+                            for (let t = 0; t < timeColsCount; t++) {
+                                if (t === 0) {
+                                    if (isLightRow) {
+                                        html += `<td class="first-time-col" contenteditable="true"></td>`;
+                                    } else {
+                                        html += `<td class="first-time-col" contenteditable="true"></td>`;
+                                    }
+                                } else {
+                                    if (isLightRow) {
+                                        html += `<td class="light-td" data-row-type="light">`;
+                                        html += `<div class="light-btn gray" data-color="gray"></div>`;
+                                        html += `</td>`;
+                                    } else {
+                                        html += `<td contenteditable="true"></td>`;
+                                    }
+                                }
+                            }
+                            html += '</tr>';
+                        });
+                    });
+                });
+
+                html += '<tr><td colspan="' + totalCols + '" style="background:#fcf8e7; color:#8a6300; font-style:italic;">注：表内红色标注为重要执行节点。第6列统一浅米色。末尾增行组独立不合并。</td></tr>';
+                html += '</tbody></table>';
+
+                container.innerHTML = html;
+
+                const theadThs = document.querySelectorAll('#mainTable thead tr:last-child th');
+                for (let i = 5; i < theadThs.length; i++) {
+                    const th = theadThs[i];
+                    const delBtn = document.createElement('span');
+                    delBtn.className = 'delete-col-btn';
+                    delBtn.innerHTML = '✕';
+                    delBtn.setAttribute('data-col-index', i);
+                    delBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        deleteColumn(i);
+                    });
+                    th.style.position = 'relative';
+                    th.appendChild(delBtn);
+                }
+
+                attachLightEvents();
+                document.querySelectorAll('#mainTable th, #mainTable td[contenteditable="true"]').forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                });
+            }
+
+            function attachLightEvents() {
+                document.querySelectorAll('.light-btn').forEach(btn => {
+                    btn.removeEventListener('click', lightClickHandler);
+                    btn.addEventListener('click', lightClickHandler);
+                });
+            }
+
+            function lightClickHandler(e) {
+                e.stopPropagation();
+                const btn = e.currentTarget;
+                const currentColor = btn.classList.contains('gray') ? 'gray' :
+                                    btn.classList.contains('red') ? 'red' :
+                                    btn.classList.contains('yellow') ? 'yellow' : 'green';
+                let nextColor = 'red';
+                if (currentColor === 'red') nextColor = 'yellow';
+                else if (currentColor === 'yellow') nextColor = 'green';
+                else if (currentColor === 'green') nextColor = 'gray';
+                else nextColor = 'red';
+                btn.className = 'light-btn ' + nextColor;
+            }
+
+            function deleteColumn(colIdx) {
+                const table = document.getElementById('mainTable');
+                if (!table) return;
+                const rows = table.rows;
+                for (let r = 0; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (row.cells.length > colIdx) {
+                        row.deleteCell(colIdx);
+                    }
+                }
+                attachLightEvents();
+            }
+
+            function addRowGroup() {
+                const sheet = getSheet();
+                const newProject = {
+                    projectName: '新建项目',
+                    execUnit: '待定',
+                    purchases: [{
+                        purchNum: sheet.projects.length + 1,
+                        targetRows: ['目标任务', '完成情况', '亮灯情况']
+                    }]
+                };
+                sheet.projects.push(newProject);
+                renderTable();
+            }
+
+            function deleteRowGroup() {
+                const sheet = getSheet();
+                if (sheet.projects.length > 0) {
+                    sheet.projects.pop();
+                    renderTable();
+                } else {
+                    alert('没有项目可删除');
+                }
+            }
+
+            function switchSheet(sheetId) {
+                currentSheet = sheetId;
+                renderTable();
+                document.querySelectorAll('.sheet-tab').forEach(tab => {
+                    if (tab.dataset.sheet === sheetId) tab.classList.add('active');
+                    else tab.classList.remove('active');
+                });
+            }
+
+            // 事件绑定
+            document.getElementById('addRowGroupBtn').addEventListener('click', () => addRowGroup());
+            document.getElementById('deleteRowGroupBtn').addEventListener('click', () => deleteRowGroup());
+            document.getElementById('addColBtn').addEventListener('click', () => {
+                const sheet = getSheet();
+                const newVal = prompt('输入新时间节点(数字或文本)', '46356');
+                if (newVal !== null) {
+                    sheet.timeNodes.push(newVal);
+                    renderTable();
+                }
+            });
+            document.getElementById('deleteColBtn').addEventListener('click', () => {
+                const sheet = getSheet();
+                if (sheet.timeNodes.length > 0) {
+                    sheet.timeNodes.pop();
+                    renderTable();
+                } else {
+                    alert('没有考核列可删除');
+                }
+            });
+
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                if (saveData()) {
+                    alert('保存成功！');
+                }
+            });
+
+            document.getElementById('exportBtn').addEventListener('click', function() {
+                const dataStr = JSON.stringify(sheets, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `项目调度数据_${new Date().toLocaleDateString()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            document.getElementById('importBtn').addEventListener('click', function() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = function(e) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            sheets = JSON.parse(e.target.result);
+                            saveData();
+                            renderTable();
+                            alert('数据导入成功！');
+                        } catch (error) {
+                            alert('数据格式错误，导入失败！');
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            });
+
+            document.querySelectorAll('.sheet-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => switchSheet(e.target.dataset.sheet));
+            });
+
+            function showUserInfo() {
+                const username = localStorage.getItem('username');
+                const role = localStorage.getItem('role');
+                const roleText = role === 'admin' ? '管理员' : '编辑';
+                document.getElementById('userInfo').innerHTML = `
+                    <span>👤 ${username} (${roleText})</span>
+                    <button class="btn" style="margin-left: 10px;" onclick="logout()">退出登录</button>
+                `;
+            }
+
+            window.logout = function() {
+                if (confirm('确定要退出登录吗？')) {
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('username');
+                    localStorage.removeItem('role');
+                    localStorage.removeItem('loginTime');
+                    window.location.href = '/index.html';
+                }
+            };
+
+            function checkLogin() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn');
+                const loginTime = localStorage.getItem('loginTime');
+
+                if (!isLoggedIn || loginTime) {
+                    const loginDate = new Date(loginTime);
+                    const now = new Date();
+                    const diffDays = (now - loginDate) / (1000 * 60 * 60 * 24);
+
+                    if (diffDays > 1) {
+                        alert('登录已过期，请重新登录');
+                        window.location.href = '/index.html';
+                        return;
+                    }
+                } else {
+                    alert('请先登录');
+                    window.location.href = '/index.html';
+                    return;
+                }
+
+                showUserInfo();
+            }
+
+            checkLogin();
+            renderTable();
+        })();
+    </script>
+</body>
+</html>

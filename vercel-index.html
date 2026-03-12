@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>辽宁省气象局 - 项目调度三灯预警平台</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: #1a1a2e;
+            margin: 0 0 30px 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .captcha-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .captcha-input {
+            flex: 1;
+        }
+        .captcha-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+            min-width: 100px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .captcha-display:hover {
+            transform: scale(1.05);
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .error {
+            color: #e74c3c;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            padding: 12px;
+            background: #fee;
+            border-radius: 8px;
+            display: none;
+        }
+        .success {
+            color: #27ae60;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            padding: 12px;
+            background: #efe;
+            border-radius: 8px;
+            display: none;
+        }
+        .footer {
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.85rem;
+        }
+        .account-hint {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .account-hint h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+            color: #333;
+        }
+        .account-hint p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .account-hint code {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🌤️</div>
+        <h1>辽宁省气象局<br>项目调度三灯预警平台</h1>
+
+        <div class="input-group">
+            <label for="username">用户名</label>
+            <input type="text" id="username" placeholder="请输入用户名" autocomplete="username">
+        </div>
+
+        <div class="input-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+
+        <div class="input-group">
+            <label for="captcha">验证码</label>
+            <div class="captcha-container">
+                <input type="text" id="captcha" placeholder="输入验证码" class="captcha-input">
+                <div class="captcha-display" id="captchaDisplay" title="点击刷新验证码"></div>
+            </div>
+        </div>
+
+        <button class="btn" onclick="login()">登录系统</button>
+
+        <div class="error" id="errorMsg"></div>
+        <div class="success" id="successMsg"></div>
+
+        <div class="account-hint">
+            <h3>📋 默认账号</h3>
+            <p><strong>管理员:</strong> <code>admin</code> / <code>admin123</code></p>
+            <p><strong>编辑:</strong> <code>editor</code> / <code>editor123</code></p>
+        </div>
+
+        <div class="footer">
+            <p>数据存储在本地浏览器 | 无需网络连接</p>
+        </div>
+    </div>
+
+    <script>
+        // 默认用户列表
+        const users = [
+            { username: 'admin', password: 'admin123', role: 'admin' },
+            { username: 'editor', password: 'editor123', role: 'editor' }
+        ];
+
+        // 生成简单验证码
+        function generateCaptcha() {
+            const num1 = Math.floor(Math.random() * 10);
+            const num2 = Math.floor(Math.random() * 10);
+            const op = Math.random() > 0.5 ? '+' : '-';
+            let result;
+            if (op === '+') result = num1 + num2;
+            else result = num1 - num2;
+            const captchaText = `${num1}${op}${num2}=?`;
+            document.getElementById('captchaDisplay').textContent = captchaText;
+            window.currentCaptchaResult = result;
+        }
+
+        // 初始化验证码
+        generateCaptcha();
+
+        // 点击刷新验证码
+        document.getElementById('captchaDisplay').addEventListener('click', generateCaptcha);
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const captchaInput = document.getElementById('captcha').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+
+            // 隐藏之前的消息
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            // 验证码验证
+            if (captchaInput.trim() === '') {
+                errorMsg.textContent = '请输入验证码';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (parseInt(captchaInput) !== window.currentCaptchaResult) {
+                errorMsg.textContent = '验证码错误，请重试';
+                errorMsg.style.display = 'block';
+                generateCaptcha();
+                document.getElementById('captcha').value = '';
+                return;
+            }
+
+            // 用户名和密码验证
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                // 保存登录信息到 localStorage
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', user.username);
+                localStorage.setItem('role', user.role);
+                localStorage.setItem('loginTime', new Date().toISOString());
+
+                successMsg.textContent = '登录成功，正在跳转...';
+                successMsg.style.display = 'block';
+
+                // 1.5 秒后跳转到填报页面
+                setTimeout(() => {
+                    window.location.href = '/dashboard.html';
+                }, 1500);
+            } else {
+                errorMsg.textContent = '用户名或密码错误';
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // 支持回车键登录
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        login();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

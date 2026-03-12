@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "vercel-index.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "vercel-dashboard.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/vercel-index.html"
+    },
+    {
+      "src": "/index.html",
+      "dest": "/vercel-index.html"
+    },
+    {
+      "src": "/dashboard.html",
+      "dest": "/vercel-dashboard.html"
+    }
+  ]
+}
